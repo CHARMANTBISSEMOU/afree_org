@@ -1,0 +1,10 @@
+openapi: 3.1.0
+info:
+  title: API du module Organisation
+  version: 0.1.0
+  description: Contrat API du module d'organisation Afree-ERP.
+servers:
+  - url: /api/v1/organisation
+paths: {}
+components:
+  schemas: {}

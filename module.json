@@ -1,0 +1,53 @@
+{
+  "$schema": "../../packages/afree-base/schemas/module.schema.json",
+  "id": "afree_org",
+  "name": "Organisation et utilisateurs",
+  "version": "0.1.0",
+  "description": "Administration du profil de l'organisation, des sites, départements, équipes et invitations.",
+  "authors": [
+    { "name": "Groupe 1", "github": "@CHARMANTBISSEMOU" }
+  ],
+  "namespace": "Afree\\Organisation",
+  "provider": "Afree\\Organisation\\FournisseurServices",
+  "table_prefix": "org_",
+  "compatibility": {
+    "afree_erp": ">=1.0.0 <2.0.0",
+    "php": ">=8.3"
+  },
+  "dependencies": {
+    "required": { "afree_base": "^1.0" },
+    "optional": {}
+  },
+  "services": {
+    "provides": [],
+    "uses": []
+  },
+  "routes": {
+    "api": "routes/api.php",
+    "web": "routes/web.php",
+    "prefix": "organisation"
+  },
+  "migrations": "migrations",
+  "permissions": [
+    { "code": "org.profil.lire", "label": "Consulter le profil de l'organisation" },
+    { "code": "org.profil.modifier", "label": "Modifier le profil de l'organisation" },
+    { "code": "org.site.gerer", "label": "Gérer les sites" },
+    { "code": "org.departement.gerer", "label": "Gérer les départements" },
+    { "code": "org.equipe.gerer", "label": "Gérer les équipes" },
+    { "code": "org.utilisateur.lire", "label": "Consulter les utilisateurs" },
+    { "code": "org.utilisateur.creer", "label": "Inviter un utilisateur" },
+    { "code": "org.utilisateur.modifier", "label": "Modifier un utilisateur" },
+    { "code": "org.utilisateur.desactiver", "label": "Désactiver un utilisateur" },
+    { "code": "org.utilisateur.reinitialiser_mot_de_passe", "label": "Demander la réinitialisation d'un mot de passe" },
+    { "code": "org.role.attribuer", "label": "Attribuer un rôle à un utilisateur" },
+    { "code": "org.audit.lire", "label": "Consulter le journal d'audit" }
+  ],
+  "menus": [],
+  "settings": [],
+  "events": {
+    "publishes": [],
+    "consumes": []
+  },
+  "schedules": [],
+  "openapi": "docs/openapi.yaml"
+}
