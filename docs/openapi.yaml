@@ -2,9 +2,181 @@ openapi: 3.1.0
 info:
   title: API du module Organisation
   version: 0.1.0
-  description: Contrat API du module d'organisation Afree-ERP.
+  description: >-
+    API du module afree_org. L'identité et les autorisations sont fournies
+    par afree_base. Les identifiants d'organisation proviennent du contexte authentifié.
 servers:
-  - url: /api/v1/organisation
-paths: {}
+  - url: /api/v1/org
+security:
+  - jetonAfree: []
+paths:
+  /profil:
+    get:
+      summary: Consulter le profil de l'organisation courante
+      operationId: afficherProfilOrganisation
+      responses:
+        '200':
+          description: Profil trouvé ou profil vide prêt à être renseigné.
+        '401':
+          description: Jeton absent ou invalide.
+        '403':
+          description: Permission org.profil.lire absente.
+    put:
+      summary: Modifier le profil de l'organisation courante
+      operationId: modifierProfilOrganisation
+      security:
+        - jetonAfree: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilOrganisation'
+      responses:
+        '200':
+          description: Profil enregistré.
+        '422':
+          description: Données invalides.
+  /departements:
+    get:
+      summary: Lister les départements de l'organisation courante
+      operationId: listerDepartements
+      responses:
+        '200':
+          description: Liste des départements.
+    post:
+      summary: Créer un département
+      operationId: creerDepartement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nom]
+              properties:
+                nom:
+                  type: string
+                  maxLength: 100
+      responses:
+        '201':
+          description: Département créé.
+        '422':
+          description: Nom invalide ou déjà utilisé dans cette organisation.
+  /sites:
+    get:
+      summary: Lister les sites de l'organisation courante
+      operationId: listerSites
+      responses:
+        '200':
+          description: Liste des sites.
+    post:
+      summary: Créer un site
+      operationId: creerSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NouveauSite'
+      responses:
+        '201':
+          description: Site créé.
+        '422':
+          description: Données invalides.
+  /sites/{siteId}/etat:
+    patch:
+      summary: Changer l'état actif d'un site
+      operationId: changerEtatSite
+      parameters:
+        - in: path
+          name: siteId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actif]
+              properties:
+                actif:
+                  type: boolean
+      responses:
+        '200':
+          description: État modifié.
+        '404':
+          description: Site absent de l'organisation courante.
+  /utilisateurs:
+    get:
+      summary: Rechercher les utilisateurs de l'organisation courante
+      operationId: rechercherUtilisateurs
+      parameters:
+        - in: query
+          name: recherche
+          schema:
+            type: string
+        - in: query
+          name: actif
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Liste des utilisateurs autorisés à être visibles.
+  /invitations:
+    post:
+      summary: Inviter une personne dans l'organisation
+      operationId: creerInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [adresse_courriel]
+              properties:
+                adresse_courriel:
+                  type: string
+                  format: email
+                  maxLength: 190
+      responses:
+        '201':
+          description: Invitation créée et notification transmise au service du socle.
+        '422':
+          description: Adresse invalide ou invitation déjà en cours.
 components:
-  schemas: {}
+  securitySchemes:
+    jetonAfree:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+  schemas:
+    ProfilOrganisation:
+      type: object
+      properties:
+        raison_sociale:
+          type: string
+          maxLength: 150
+        numero_identification:
+          type: [string, 'null']
+          maxLength: 50
+        adresse:
+          type: [string, 'null']
+          maxLength: 255
+        devise:
+          type: string
+          minLength: 3
+          maxLength: 3
+    NouveauSite:
+      type: object
+      required: [nom]
+      properties:
+        nom:
+          type: string
+          maxLength: 100
+        adresse:
+          type: [string, 'null']
+          maxLength: 255

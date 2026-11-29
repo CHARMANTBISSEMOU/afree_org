@@ -1,69 +1,24 @@
 # Module 1 — Organisation et utilisateurs
 
-Ce dépôt contient uniquement le module `afree_org`. Dans le monorepo Afree-ERP, il sera placé dans `modules/afree_org/`.
+`afree_org` est le module Afree-ERP qui gère le profil d'une organisation, ses sites et départements, l'annuaire des utilisateurs et les invitations. Le cahier des charges réserve l'authentification, les mots de passe, les rôles et les permissions au paquet commun `afree_base`.
 
-## Rôle du module
+## Structure
 
-Le module administre le profil de l'organisation, ses sites, ses départements, ses équipes et les invitations d'utilisateurs. Les comptes de connexion, les mots de passe, les rôles et les permissions sont fournis par `afree_base` ; ce module ne crée pas de moteur d'authentification parallèle.
+- `src/Application/` : cas d'usage et règles de l'organisation courante.
+- `src/Contracts/` : contrats d'annuaire, d'identité et objets de transfert.
+- `src/Http/` : contrôleurs web/API et validation des entrées.
+- `src/Infrastructure/` : modèles `org_*` et adaptateurs vers `afree_base`.
+- `routes/` : routes web/API avec authentification et contrôle de permission.
+- `migrations/` : création du schéma du module.
+- `resources/views/` : profil, sites, départements, utilisateurs et invitations.
+- `docs/openapi.yaml` : contrat des points d'entrée API.
 
-## Tables du module
+## Schéma
 
-Toutes les tables utilisent des identifiants UUID et sont isolées par `organization_id`, le nom technique imposé par le socle. Les identifiants du socle sont des références logiques ; aucune clé étrangère SQL ne traverse une frontière de module.
+Le module crée six tables préfixées `org_`. Le champ `organization_id` conserve son nom technique, imposé par l'architecture du socle, et isole les données de chaque organisation. La migration ne supprime pas les anciennes tables de la base de départ.
 
-- `org_profils` : raison sociale, numéro d'identification, adresse, devise et identifiant de fichier du logo.
-- `org_sites` : nom, adresse et état actif du site.
-- `org_departements` : nom du département, unique par organisation.
-- `org_equipes` : nom de l'équipe, unique par organisation.
-- `org_membres_equipes` : rattachement d'un utilisateur à une équipe.
-- `org_invitations` : adresse courriel, empreinte du jeton, auteur et dates d'expiration, d'acceptation et d'annulation.
+## Installation dans Afree-ERP
 
-Les tables anciennes (`entreprise`, `departements`, `roles`, `utilisateurs`) sont conservées dans la base locale de départ ; elles ne font pas partie du schéma final du module.
+Le paquet exige PHP 8.3 ou plus et `afree/base` version `^1.0`. Il est conçu pour être intégré dans le monorepo Afree-ERP, où le chargeur de modules fournit `afree_base`, les routes, les migrations et les permissions. Les adaptateurs de ce module supposent les services d'identité, RBAC et notification du socle ; leurs signatures doivent être confirmées lors de l'intégration.
 
-## Structure du module
-
-```text
-afree_org/
-├── module.json
-├── composer.json
-├── README.md
-├── CHANGELOG.md
-├── src/
-│   ├── FournisseurServices.php
-│   ├── Contracts/
-│   │   ├── Dto/
-│   │   ├── Events/
-│   │   └── Services/
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   ├── Requests/
-│   │   └── Resources/
-│   ├── Application/
-│   ├── Domain/
-│   ├── Infrastructure/
-│   │   ├── Models/
-│   │   └── Repositories/
-│   ├── Listeners/
-│   ├── Console/
-│   └── Security/
-├── config/
-├── routes/
-├── migrations/
-├── database/
-│   ├── factories/
-│   └── seeders/
-├── resources/
-│   ├── views/
-│   └── lang/
-│       ├── fr/
-│       └── en/
-├── docs/openapi.yaml
-└── tests/
-    ├── Unit/
-    ├── Feature/
-    ├── Integration/
-    └── Contract/
-```
-
-## Environnement local
-
-Développement sur WAMP avec MySQL 9.1.0. Les migrations évitent les fonctions propres à une seule version afin de faciliter l'intégration. La base locale contient aussi les tables historiques du guide ; les nouvelles tables `org_*` sont créées par la migration du module.
+Une application hôte locale distincte sert à visualiser les pages lorsque le monorepo et le paquet `afree_base` ne sont pas disponibles. Son simulateur d'identité n'est pas une implémentation de production et ne fait pas partie de ce paquet.
