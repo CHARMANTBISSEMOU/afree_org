@@ -29,7 +29,7 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
               $ref: '#/components/schemas/ProfilOrganisation'
       responses:
@@ -63,6 +63,24 @@ paths:
           description: Département créé.
         '422':
           description: Nom invalide ou déjà utilisé dans cette organisation.
+  /departements/{departementId}:
+    delete:
+      summary: Supprimer un département inutilisé
+      operationId: supprimerDepartement
+      parameters:
+        - in: path
+          name: departementId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Département supprimé.
+        '404':
+          description: Département absent de l'organisation courante.
+        '422':
+          description: Département encore utilisé par des membres.
   /sites:
     get:
       summary: Lister les sites de l'organisation courante
@@ -110,6 +128,149 @@ paths:
           description: État modifié.
         '404':
           description: Site absent de l'organisation courante.
+  /sites/{siteId}:
+    put:
+      summary: Modifier un site
+      operationId: modifierSite
+      parameters:
+        - in: path
+          name: siteId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NouveauSite'
+      responses:
+        '200':
+          description: Site modifié.
+        '404':
+          description: Site absent de l'organisation courante.
+        '422':
+          description: Données invalides ou nom déjà utilisé.
+    delete:
+      summary: Supprimer un site
+      operationId: supprimerSite
+      parameters:
+        - in: path
+          name: siteId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Site supprimé.
+        '404':
+          description: Site absent de l'organisation courante.
+  /equipes:
+    get:
+      summary: Lister les équipes de l'organisation courante
+      operationId: listerEquipes
+      responses:
+        '200':
+          description: Liste des équipes et du nombre de membres.
+    post:
+      summary: Créer une équipe
+      operationId: creerEquipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nom]
+              properties:
+                nom:
+                  type: string
+                  maxLength: 100
+      responses:
+        '201':
+          description: Équipe créée.
+        '422':
+          description: Nom vide ou déjà utilisé.
+  /equipes/{equipeId}:
+    delete:
+      summary: Supprimer une équipe et ses affectations
+      operationId: supprimerEquipe
+      parameters:
+        - in: path
+          name: equipeId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Équipe supprimée.
+        '404':
+          description: Équipe absente de l'organisation courante.
+  /equipes/{equipeId}/membres:
+    get:
+      summary: Lister les membres d'une équipe
+      operationId: listerMembresEquipe
+      parameters:
+        - in: path
+          name: equipeId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Liste des identifiants utilisateur de l'équipe.
+    post:
+      summary: Ajouter un membre à une équipe
+      operationId: ajouterMembreEquipe
+      parameters:
+        - in: path
+          name: equipeId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [utilisateur_id]
+              properties:
+                utilisateur_id:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Membre ajouté à l'équipe.
+        '404':
+          description: Équipe ou utilisateur absent de l'organisation courante.
+  /equipes/{equipeId}/membres/{utilisateurId}:
+    delete:
+      summary: Retirer un membre d'une équipe
+      operationId: retirerMembreEquipe
+      parameters:
+        - in: path
+          name: equipeId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: utilisateurId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Membre retiré.
+        '404':
+          description: Affectation absente de l'organisation courante.
   /utilisateurs:
     get:
       summary: Rechercher les utilisateurs de l'organisation courante
